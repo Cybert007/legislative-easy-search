@@ -86,7 +86,7 @@ export function BillDetail({ bill, isLive = false }: { bill: Bill; isLive?: bool
             <div>
               <p className="eyebrow">Individual roll call</p>
               <h2 id="member-votes-title">How lawmakers voted</h2>
-              <p>Showing {votes.length} of {bill.memberVotes.length} {isLive ? "official roll-call records" : "demonstration records"}.</p>
+              <p>Showing {votes.length} of {bill.memberVotes.length} {isLive ? "official roll-call records" : "local preview records"}.</p>
             </div>
             <label className="member-search">
               <span className="sr-only">Search lawmakers</span>

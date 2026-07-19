@@ -11,7 +11,7 @@ Production searches use official GovInfo, Congress.gov, House Clerk, and U.S. Se
 - Bill result cards with status, House/Senate outcomes, party totals, and dates
 - Search filters for chamber, party, state, vote position, date range, and bill status
 - Detail pages with a legislative timeline, chamber votes, source links, and a searchable/filterable lawmaker table
-- Secondary ZIP-code representative finder with clearly marked mock results
+- Live representative finder using the official Census geocoder, House Clerk member directory, and Senate contact directory
 - Loading-safe, empty, not-found, and disabled-control states
 - Secure server-side API adapters; government API keys are never sent to the browser
 
@@ -46,11 +46,13 @@ npm run build
 ```text
 app/                       Routes, metadata, and global styling
 app/api/search/route.ts    Secure live-search endpoint
+app/api/representatives/   Privacy-safe representative lookup endpoint
 components/                Reusable search, card, vote, table, header, and footer UI
 data/bills.json            Local-development fallback records
 lib/types.ts               Canonical app-facing data schema
 lib/data-access.ts         Local fallback and client-side filtering
 lib/live-data.ts           GovInfo, Congress.gov, House, and Senate adapters
+lib/representatives.ts     Census district lookup and official contact-directory adapters
 docs/LIVE_DATA_PLAN.md     Exact live government-data connection points
 ```
 

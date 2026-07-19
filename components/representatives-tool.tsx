@@ -1,20 +1,61 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import type { RepresentativeContact, RepresentativeLookup } from "@/lib/representatives";
 
-const mockRepresentatives = [
-  { role: "U.S. Representative", name: "Jordan Brooks", district: "TX-21", party: "Republican", phone: "(202) 225-0000" },
-  { role: "U.S. Senator", name: "Casey Hart", district: "Texas", party: "Democratic", phone: "(202) 224-0000" },
-  { role: "U.S. Senator", name: "Drew Iverson", district: "Texas", party: "Republican", phone: "(202) 224-0000" },
-];
+function ExternalLink({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) {
+  return <a className={className} href={href} target="_blank" rel="noreferrer">{children}</a>;
+}
+
+function RepresentativeCard({ person }: { person: RepresentativeContact }) {
+  const phoneHref = person.phone ? `tel:${person.phone.replace(/\D/g, "")}` : "";
+  return (
+    <article className="representative-card">
+      <span className="rep-role">{person.role}</span>
+      <h2>{person.name}</h2>
+      <p className="rep-identity">{person.party} · {person.districtLabel}</p>
+
+      <dl className="rep-contact-list">
+        {person.phone && <div><dt>Phone</dt><dd><a href={phoneHref}>{person.phone}</a></dd></div>}
+        {person.officeAddress && <div><dt>Washington office</dt><dd>{person.officeAddress}</dd></div>}
+      </dl>
+
+      <div className="rep-actions">
+        {person.contactUrl && <ExternalLink className="rep-primary-link" href={person.contactUrl}>Contact online ↗</ExternalLink>}
+        {person.officialWebsite && <ExternalLink href={person.officialWebsite}>Official website ↗</ExternalLink>}
+        {person.profileUrl && <ExternalLink href={person.profileUrl}>{person.role === "U.S. Senator" ? "Official biography ↗" : "Official House profile ↗"}</ExternalLink>}
+      </div>
+    </article>
+  );
+}
 
 export function RepresentativesTool() {
-  const [zip, setZip] = useState("");
-  const [submitted, setSubmitted] = useState(false);
+  const [address, setAddress] = useState("");
+  const [result, setResult] = useState<RepresentativeLookup | null>(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  function submit(event: FormEvent) {
+  async function submit(event: FormEvent) {
     event.preventDefault();
-    if (/^\d{5}$/.test(zip)) setSubmitted(true);
+    if (address.trim().length < 10 || loading) return;
+    setLoading(true);
+    setError("");
+    setResult(null);
+
+    try {
+      const response = await fetch("/api/representatives", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ address: address.trim() }),
+      });
+      const data = await response.json() as RepresentativeLookup & { error?: string };
+      if (!response.ok) throw new Error(data.error || "The lookup could not be completed.");
+      setResult(data);
+    } catch (lookupError) {
+      setError(lookupError instanceof Error ? lookupError.message : "The lookup could not be completed.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -23,23 +64,48 @@ export function RepresentativesTool() {
         <div className="shell representatives-inner">
           <p className="eyebrow">Helpful resource</p>
           <h1>Find your representatives</h1>
-          <p>Enter your ZIP code to find the federal lawmakers who represent your area and their official contact options.</p>
-          <form onSubmit={submit} className="zip-form">
-            <label htmlFor="zip">ZIP code</label>
-            <div><input id="zip" inputMode="numeric" maxLength={5} placeholder="78258" value={zip} onChange={(event) => { setZip(event.target.value.replace(/\D/g, "")); setSubmitted(false); }} /><button disabled={!/^\d{5}$/.test(zip)} type="submit">Find representatives →</button></div>
-            <small>Demonstration only. A live version will use an official address-to-district service.</small>
+          <p>Enter your full address to find the federal lawmakers who represent you and their official contact options.</p>
+          <form onSubmit={submit} className="address-form">
+            <label htmlFor="address">Full street address</label>
+            <div>
+              <input
+                id="address"
+                autoComplete="street-address"
+                placeholder="200 E Colfax Ave, Denver, CO 80203"
+                value={address}
+                onChange={(event) => { setAddress(event.target.value); setError(""); }}
+                aria-describedby="address-privacy"
+                required
+              />
+              <button disabled={address.trim().length < 10 || loading} type="submit">
+                {loading ? "Finding…" : "Find representatives →"}
+              </button>
+            </div>
+            <small id="address-privacy">Your address is used only to identify your congressional district. Full Transparency does not store it.</small>
           </form>
+          <div className="lookup-attribution">District lookup provided by the <ExternalLink href="https://geocoding.geo.census.gov/geocoder/Geocoding_Services_API.html">U.S. Census Bureau ↗</ExternalLink></div>
+          {error && <p className="representatives-error" role="alert">{error}</p>}
         </div>
       </section>
-      {submitted && <section className="shell representatives-results">
-        <div className="demo-note"><strong>Mock results for {zip}</strong><span>Contact details below are placeholders, not real office information.</span></div>
-        <div className="representative-grid">
-          {mockRepresentatives.map((person) => <article key={`${person.role}-${person.name}`}>
-            <span className="rep-role">{person.role}</span><h2>{person.name}</h2><p>{person.party} · {person.district}</p>
-            <div><a href="#mock-contact" onClick={(event) => event.preventDefault()}>Official website ↗</a><a href={`tel:${person.phone.replace(/\D/g, "")}`}>{person.phone}</a></div>
-          </article>)}
-        </div>
-      </section>}
+
+      {result && (
+        <section className="shell representatives-results" aria-live="polite">
+          <div className="representatives-status">
+            <div><p className="eyebrow">Your federal delegation</p><h2>{result.stateName} · Congressional District {Number(result.district)}</h2></div>
+            <p><strong>Address matched</strong><span>{result.matchedAddress}</span></p>
+          </div>
+          <div className="representative-grid">
+            {result.representatives.map((person) => <RepresentativeCard key={`${person.role}-${person.id}`} person={person} />)}
+          </div>
+          <aside className="representatives-note">
+            <div><span aria-hidden="true">i</span><p><strong>Official contact information</strong> Congressional offices generally use secure website forms rather than publishing direct email addresses. The links above lead to official government or member websites.</p></div>
+            <div className="representative-sources">
+              <ExternalLink href="https://www.house.gov/representatives/find-your-representative">House directory ↗</ExternalLink>
+              <ExternalLink href="https://www.senate.gov/senators/How_to_correspond_senators.htm">Senate contact guide ↗</ExternalLink>
+            </div>
+          </aside>
+        </section>
+      )}
     </main>
   );
 }

@@ -128,7 +128,7 @@ export function SearchApp() {
             <div className="results-heading">
               <div>
                 <p className="eyebrow">Search results</p>
-                <h2>{submittedQuery || "All demonstration records"}</h2>
+                <h2>{submittedQuery || "Federal legislative records"}</h2>
                 <p>{isLoading ? "Searching official federal records…" : `${results.length} relevant ${results.length === 1 ? "measure" : "measures"} found`}</p>
               </div>
               <button className="clear-button" type="button" onClick={() => {
