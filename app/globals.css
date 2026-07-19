@@ -92,6 +92,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .bill-meta > span:not(:first-child)::before { content: ""; position: absolute; left: -7px; top: 50%; width: 2px; height: 2px; border-radius: 50%; background: #9aa49e; }
 .status-pill { display: inline-flex; align-items: center; padding: 6px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 9px; font-weight: 800; letter-spacing: .075em; text-transform: uppercase; }
 .status-failed_house, .status-failed_senate { background: var(--failed-soft); color: var(--failed); }
+.status-introduced { background: #eef1ef; color: #617068; }
 .bill-card h2 { margin: 15px 0 9px; font-size: 25px; letter-spacing: -.035em; line-height: 1.18; }
 .bill-card h2 a { text-decoration: none; }
 .bill-card h2 a:hover { color: var(--accent); }
@@ -122,6 +123,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .empty-state h3 { margin: 18px 0 8px; }
 .empty-state p { margin: 0; color: var(--muted); font-size: 13px; }
 .empty-state button { margin-top: 20px; border: 1px solid var(--line-strong); border-radius: 999px; padding: 9px 14px; background: white; cursor: pointer; }
+.loading-state { min-height: 265px; padding: 54px 24px; display: grid; place-items: center; align-content: center; border: 1px solid var(--line); border-radius: 18px; text-align: center; background: white; }
+.loading-state > span { width: 34px; height: 34px; border: 3px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: search-spin .8s linear infinite; }
+.loading-state h3 { margin: 18px 0 7px; }
+.loading-state p { max-width: 480px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+.error-state > span { background: var(--failed-soft); color: var(--failed); }
+@keyframes search-spin { to { transform: rotate(360deg); } }
 
 .detail-page { background: var(--wash); }
 .detail-hero { border-bottom: 1px solid var(--line); background: radial-gradient(circle at 20% 0, #edf2ef, #fff 50%); }

@@ -1,80 +1,54 @@
-# Live government data connection plan
+# Live government data implementation
 
-The interface is deliberately isolated from upstream formats. UI components consume only the `Bill`, `ChamberVote`, and `MemberVote` types in `lib/types.ts`; the current JSON adapter lives in `lib/data-access.ts`.
+The app now searches official federal records on demand without downloading or hosting a local legislative archive.
 
-## 1. Congress.gov API — bills, actions, summaries, subjects
-
-Replace the in-memory implementations of these functions in `lib/data-access.ts`:
-
-- `getAllBills()`
-- `getBillById(id)`
-- `searchBills(query, filters)`
-
-Add a server-side Congress.gov adapter that maps bill identity, titles, policy area, subjects, summaries, actions, sponsors, related bills, and text-version links into the app-facing `Bill` schema. Never expose the API key in a client component.
-
-Suggested files:
+## Current request flow
 
 ```text
-lib/sources/congress-gov.ts
-lib/normalizers/congress-bill.ts
+Guest question
+  → app/api/search/route.ts
+  → GovInfo Search Service (topic and date discovery)
+  → Congress.gov API (bill details, summaries, actions, recorded-vote references)
+  → Congress.gov House vote endpoints / House Clerk XML fallback
+  → U.S. Senate roll-call XML
+  → normalized Bill, ChamberVote, and MemberVote objects
+  → existing cards and detail pages
 ```
 
-## 2. House Clerk — House roll calls and members
+All upstream calls and API keys remain server-side. GET requests are cached for six hours; search responses are cached at Vercel’s edge for 30 minutes with stale results allowed while refreshing.
 
-Add a scheduled ingestion job for official House roll-call XML. Normalize the vote question, result, date, roll number, measure reference, party-at-time-of-vote, and each member position into `ChamberVote` and `MemberVote`.
+## Exact connection points
 
-Suggested files:
+- `app/api/search/route.ts`: public website endpoint called by the homepage.
+- `lib/live-data.ts#searchGovInfo`: GovInfo Search Service query and package-ID normalization.
+- `lib/live-data.ts#congressJson`: authenticated Congress.gov API requests.
+- `lib/live-data.ts#findFinalPassageVotes`: separates final-passage votes from cloture and other procedural votes.
+- `lib/live-data.ts#getHouseVote`: official House vote totals and member positions, with House Clerk XML as fallback.
+- `lib/live-data.ts#getSenateVote`: official Senate roll-call XML normalization.
+- `lib/live-data.ts#getLiveBill`: combines official records into the app-facing schema.
+- `lib/types.ts`: stable UI schema; upstream format changes stay inside the adapter.
+
+## Required Vercel environment variables
 
 ```text
-lib/sources/house-clerk.ts
-lib/normalizers/house-vote.ts
+CONGRESS_API_KEY
+GOVINFO_API_KEY
 ```
 
-Join a vote to a bill with Congress, session, chamber, roll number, and the official measure reference. Retain procedural votes, but mark them separately and prioritize final passage in search results.
+Both can contain the same api.data.gov key. Apply them to Production, Preview, and Development, then redeploy.
 
-## 3. U.S. Senate — Senate roll calls and members
+## Deliberate first-version limits
 
-Add a scheduled ingestion job for Senate roll-call XML. Normalize question, result, required threshold, date, measure reference, and each senator’s position. Preserve Independent members as their recorded party at the time of the vote.
+- Search defaults to the past five years unless the question supplies another year or time period.
+- The first six relevant bills or joint resolutions are enriched on demand.
+- Final-passage roll calls are prioritized. Voice votes correctly appear without individual member positions.
+- Congress.gov’s official plain-language summary is used when available; the UI says when one has not yet been published.
+- No PDFs, bill text, or bulk datasets are stored by the app.
 
-Suggested files:
+## Next production improvements
 
-```text
-lib/sources/senate.ts
-lib/normalizers/senate-vote.ts
-```
-
-## 4. GovInfo — official text and public-law documents
-
-Use GovInfo to resolve official bill versions, bill-status XML, enrolled text, public-law citations, and durable document links. This should enrich existing `Bill` rows rather than drive user searches directly.
-
-Suggested file:
-
-```text
-lib/sources/govinfo.ts
-```
-
-## 5. Search service
-
-The current token scorer in `searchBills()` is intentionally simple. When live data is available, move retrieval to a server endpoint or database query that combines:
-
-- official subjects and policy areas
-- title and summary full-text matching
-- bill-text section matches
-- agency and committee references
-- semantic similarity
-- date/status/vote availability filters
-
-The question interpreter may propose search terms and filters, but vote totals and member positions must always come from normalized official records.
-
-## 6. Representative finder
-
-Replace `components/representatives-tool.tsx` mock results with an official address-to-district lookup and current congressional member directory. A full street address is more reliable than ZIP alone because ZIP codes can cross congressional districts. Keep this utility secondary to legislative search.
-
-## 7. Production safeguards
-
-- Store source URL, retrieval timestamp, upstream identifier, and payload checksum on every normalized record.
-- Make ingestion idempotent and retain party affiliation as of the vote date.
-- Distinguish final passage, amendments, cloture, procedural motions, veto overrides, and voice votes.
-- Display “individual votes were not recorded” for voice and division votes.
-- Add correction history and a visible last-updated timestamp before public launch.
-- Compare normalized party totals with official published totals and reject mismatches before publishing.
+1. Add a small managed cache/database only when traffic makes repeated upstream calls inefficient.
+2. Add request throttling and monitoring before a high-traffic launch.
+3. Expand passage-vote classification for conference reports, concurrence, veto overrides, and unusual vote wording.
+4. Add retrieval timestamps and automated comparisons between normalized totals and official published totals.
+5. Replace the secondary representative-finder mock with an official address-to-district service.

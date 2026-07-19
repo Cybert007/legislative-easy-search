@@ -3,8 +3,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Congress, Clearly",
-    template: "%s · Congress, Clearly",
+    default: "Full Transparency",
+    template: "%s · Full Transparency",
   },
   description: "Search federal legislation in plain English and see how Congress voted.",
   icons: {

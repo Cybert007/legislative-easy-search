@@ -2,7 +2,7 @@
 
 import { FormEvent, useMemo, useState } from "react";
 import type { Bill, BillSearchFilters, BillStatus, Chamber, Party, VotePosition } from "@/lib/types";
-import { searchBills } from "@/lib/data-access";
+import { filterBills } from "@/lib/data-access";
 import { BillCard } from "./bill-card";
 
 const examples = [
@@ -21,11 +21,16 @@ const initialFilters: BillSearchFilters = {
   dateRange: "all",
 };
 
-export function SearchApp({ bills }: { bills: Bill[] }) {
+export function SearchApp() {
   const [query, setQuery] = useState("");
   const [submittedQuery, setSubmittedQuery] = useState("");
   const [filters, setFilters] = useState<BillSearchFilters>(initialFilters);
   const [hasSearched, setHasSearched] = useState(false);
+  const [bills, setBills] = useState<Bill[]>([]);
+  const [source, setSource] = useState<"live" | "mock" | null>(null);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
   const states = useMemo(
     () => Array.from(new Set(bills.flatMap((bill) => bill.memberVotes.map((vote) => vote.state)))).sort(),
@@ -33,30 +38,44 @@ export function SearchApp({ bills }: { bills: Bill[] }) {
   );
 
   const results = useMemo(
-    () => searchBills(submittedQuery, filters),
-    [submittedQuery, filters],
+    () => filterBills(bills, filters),
+    [bills, filters],
   );
+
+  async function executeSearch(value: string) {
+    const clean = value.trim();
+    if (!clean || isLoading) return;
+    setSubmittedQuery(clean);
+    setHasSearched(true);
+    setFilters(initialFilters);
+    setBills([]);
+    setError("");
+    setNotice("");
+    setIsLoading(true);
+    window.setTimeout(() => document.getElementById("results")?.scrollIntoView({ behavior: "smooth" }), 50);
+
+    try {
+      const response = await fetch(`/api/search?q=${encodeURIComponent(clean)}`);
+      const data = await response.json() as { bills?: Bill[]; source?: "live" | "mock"; notice?: string; error?: string };
+      if (!response.ok) throw new Error(data.error || "Search failed.");
+      setBills(data.bills ?? []);
+      setSource(data.source ?? "live");
+      setNotice(data.notice ?? "");
+    } catch (searchError) {
+      setError(searchError instanceof Error ? searchError.message : "The search could not be completed.");
+    } finally {
+      setIsLoading(false);
+    }
+  }
 
   function submitSearch(event?: FormEvent) {
     event?.preventDefault();
-    const clean = query.trim();
-    if (!clean) return;
-    setSubmittedQuery(clean);
-    setHasSearched(true);
-    window.setTimeout(() => document.getElementById("results")?.scrollIntoView({ behavior: "smooth" }), 50);
+    void executeSearch(query);
   }
 
   function runExample(example: string) {
     setQuery(example);
-    setSubmittedQuery(example);
-    setHasSearched(true);
-    window.setTimeout(() => document.getElementById("results")?.scrollIntoView({ behavior: "smooth" }), 50);
-  }
-
-  function showAll() {
-    setQuery("Federal legislation with recorded votes");
-    setSubmittedQuery("");
-    setHasSearched(true);
+    void executeSearch(example);
   }
 
   function updateFilter<K extends keyof BillSearchFilters>(key: K, value: BillSearchFilters[K]) {
@@ -83,8 +102,8 @@ export function SearchApp({ bills }: { bills: Bill[] }) {
                 placeholder="What policies passed on veterans issues?"
                 autoComplete="off"
               />
-              <button type="submit" disabled={!query.trim()}>
-                Search <span aria-hidden="true">→</span>
+              <button type="submit" disabled={!query.trim() || isLoading}>
+                {isLoading ? "Searching…" : "Search"} {!isLoading && <span aria-hidden="true">→</span>}
               </button>
             </div>
           </form>
@@ -96,11 +115,6 @@ export function SearchApp({ bills }: { bills: Bill[] }) {
               </button>
             ))}
           </div>
-          {!hasSearched && (
-            <button className="browse-link" type="button" onClick={showAll}>
-              Or browse all demonstration records
-            </button>
-          )}
         </div>
       </section>
 
@@ -108,30 +122,33 @@ export function SearchApp({ bills }: { bills: Bill[] }) {
         <section id="results" className="results-section">
           <div className="shell">
             <div className="demo-note" role="note">
-              <strong>Prototype data</strong>
-              <span>Names, summaries, and vote totals below are demonstration records for interface testing.</span>
+              <strong>{source === "mock" ? "Local preview data" : "Official public records"}</strong>
+              <span>{notice || "Bill information comes from GovInfo and Congress.gov; recorded votes come from the House Clerk and U.S. Senate."}</span>
             </div>
             <div className="results-heading">
               <div>
                 <p className="eyebrow">Search results</p>
                 <h2>{submittedQuery || "All demonstration records"}</h2>
-                <p>{results.length} relevant {results.length === 1 ? "measure" : "measures"} found</p>
+                <p>{isLoading ? "Searching official federal records…" : `${results.length} relevant ${results.length === 1 ? "measure" : "measures"} found`}</p>
               </div>
               <button className="clear-button" type="button" onClick={() => {
                 setFilters(initialFilters);
                 setSubmittedQuery("");
                 setQuery("");
                 setHasSearched(false);
+                setBills([]);
+                setError("");
+                setSource(null);
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }}>Start over</button>
             </div>
 
-            <div className="filters" aria-label="Filter results">
+            {!isLoading && !error && bills.length > 0 && <div className="filters" aria-label="Filter results">
               <FilterSelect label="Chamber" value={filters.chamber} onChange={(value) => updateFilter("chamber", value as "all" | Chamber)} options={[
                 ["all", "All chambers"], ["House", "House"], ["Senate", "Senate"],
               ]} />
               <FilterSelect label="Party" value={filters.party} onChange={(value) => updateFilter("party", value as "all" | Party)} options={[
-                ["all", "All parties"], ["Democratic", "Democratic"], ["Republican", "Republican"], ["Independent", "Independent"],
+                ["all", "All parties"], ["Democratic", "Democratic"], ["Republican", "Republican"], ["Independent", "Independent"], ["Other", "Other"],
               ]} />
               <FilterSelect label="State" value={filters.state} onChange={(value) => updateFilter("state", value)} options={[
                 ["all", "All states"], ...states.map((state) => [state, state] as [string, string]),
@@ -140,20 +157,35 @@ export function SearchApp({ bills }: { bills: Bill[] }) {
                 ["all", "Any vote"], ["Yes", "Yes"], ["No", "No"], ["Not voting", "Not voting"],
               ]} />
               <FilterSelect label="Status" value={filters.status} onChange={(value) => updateFilter("status", value as "all" | BillStatus)} options={[
-                ["all", "Any status"], ["became_law", "Became law"], ["passed_house", "Passed House"], ["passed_senate", "Passed Senate"], ["failed_house", "Failed House"], ["failed_senate", "Failed Senate"],
+                ["all", "Any status"], ["introduced", "Introduced"], ["became_law", "Became law"], ["passed_house", "Passed House"], ["passed_senate", "Passed Senate"], ["failed_house", "Failed House"], ["failed_senate", "Failed Senate"],
               ]} />
               <FilterSelect label="Date" value={filters.dateRange} onChange={(value) => updateFilter("dateRange", value as "all" | "1y" | "3y" | "5y")} options={[
                 ["all", "Any date"], ["1y", "Past year"], ["3y", "Past 3 years"], ["5y", "Past 5 years"],
               ]} />
-            </div>
+            </div>}
 
             <div className="result-list">
+              {isLoading && (
+                <div className="loading-state" role="status">
+                  <span aria-hidden="true" />
+                  <h3>Searching official records</h3>
+                  <p>Finding relevant bills and matching their recorded House and Senate votes.</p>
+                </div>
+              )}
+              {error && (
+                <div className="empty-state error-state" role="alert">
+                  <span aria-hidden="true">!</span>
+                  <h3>We couldn’t complete that search.</h3>
+                  <p>{error}</p>
+                  <button type="button" onClick={() => void executeSearch(submittedQuery)}>Try again</button>
+                </div>
+              )}
               {results.map((bill) => <BillCard bill={bill} key={bill.id} />)}
-              {results.length === 0 && (
+              {!isLoading && !error && results.length === 0 && (
                 <div className="empty-state">
                   <span aria-hidden="true">0</span>
                   <h3>No records match those filters.</h3>
-                  <p>Try a broader topic, remove a filter, or browse all demonstration records.</p>
+                  <p>Try a broader topic, a different date period, or remove a filter.</p>
                   <button type="button" onClick={() => setFilters(initialFilters)}>Clear filters</button>
                 </div>
               )}

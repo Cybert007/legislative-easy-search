@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Build output
+.next/
+.vinext/
+dist/
+
+# Local tooling and environment
+.wrangler/
+.env*
+!.env.example
+
+# macOS
+.DS_Store

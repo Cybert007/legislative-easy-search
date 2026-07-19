@@ -31,8 +31,8 @@ export function BillCard({ bill }: { bill: Bill }) {
         <VoteSummary vote={bill.senateVote} />
       </div>
       <div className="card-source-line">
-        <span>Demonstration record</span>
-        <span>{bill.memberVotes.length} sample individual votes available</span>
+        <span>Official public record</span>
+        <span>{bill.memberVotes.length > 0 ? `${bill.memberVotes.length} individual votes available` : "No final-passage roll call available"}</span>
       </div>
     </article>
   );

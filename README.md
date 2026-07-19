@@ -1,19 +1,19 @@
-# Congress, Clearly — legislative intelligence MVP
+# Full Transparency — legislative intelligence MVP
 
-A clean, non-partisan prototype for searching federal legislation in plain English, reviewing chamber outcomes, comparing party vote totals, and filtering individual roll-call records.
+A clean, non-partisan website for searching federal legislation in plain English, reviewing chamber outcomes, comparing party vote totals, and filtering individual roll-call records.
 
-> **Important:** the six seeded bills, lawmakers, summaries, and vote totals are demonstration data. They are intentionally labeled throughout the interface and must not be presented as official claims.
+Production searches use official GovInfo, Congress.gov, House Clerk, and U.S. Senate records. Six clearly labeled demonstration records remain available only as a local-development fallback when API keys are absent.
 
 ## What is included
 
 - Search-first responsive homepage with four example questions
-- Topic relevance search against titles, summaries, bill numbers, and subject tags
+- Live topic search across official federal bill content and metadata
 - Bill result cards with status, House/Senate outcomes, party totals, and dates
 - Search filters for chamber, party, state, vote position, date range, and bill status
 - Detail pages with a legislative timeline, chamber votes, source links, and a searchable/filterable lawmaker table
 - Secondary ZIP-code representative finder with clearly marked mock results
 - Loading-safe, empty, not-found, and disabled-control states
-- Typed mock-data schema and a data-access boundary for replacing JSON with live sources
+- Secure server-side API adapters; government API keys are never sent to the browser
 
 ## Run locally
 
@@ -26,6 +26,15 @@ npm run dev
 
 Open `http://localhost:3000`.
 
+For live local searches, create `.env.local` (do not commit it):
+
+```text
+CONGRESS_API_KEY=your_api_data_gov_key
+GOVINFO_API_KEY=your_api_data_gov_key
+```
+
+The same api.data.gov key can be used for both variables.
+
 Production check:
 
 ```bash
@@ -36,10 +45,12 @@ npm run build
 
 ```text
 app/                       Routes, metadata, and global styling
+app/api/search/route.ts    Secure live-search endpoint
 components/                Reusable search, card, vote, table, header, and footer UI
-data/bills.json            Six demonstration bill records
+data/bills.json            Local-development fallback records
 lib/types.ts               Canonical app-facing data schema
-lib/data-access.ts         Search and retrieval boundary
+lib/data-access.ts         Local fallback and client-side filtering
+lib/live-data.ts           GovInfo, Congress.gov, House, and Senate adapters
 docs/LIVE_DATA_PLAN.md     Exact live government-data connection points
 ```
 
@@ -72,7 +83,7 @@ The code is compatible with a normal Next.js deployment workflow. Vercel is the 
 - member votes: lawmaker, party, state, chamber, district, and position
 - sources: official-record links
 
-See `lib/types.ts` for the exact TypeScript interfaces and `data/bills.json` for complete examples.
+See `lib/types.ts` for the exact TypeScript interfaces and `lib/live-data.ts` for the official-source normalization.
 
 ## Trust and accessibility choices
 

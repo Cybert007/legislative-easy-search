@@ -1,7 +1,8 @@
-export type Party = "Democratic" | "Republican" | "Independent";
+export type Party = "Democratic" | "Republican" | "Independent" | "Other";
 export type Chamber = "House" | "Senate";
 export type VotePosition = "Yes" | "No" | "Present" | "Not voting";
 export type BillStatus =
+  | "introduced"
   | "became_law"
   | "passed_house"
   | "passed_senate"
@@ -12,6 +13,7 @@ export interface PartyVote {
   party: Party;
   yes: number;
   no: number;
+  present?: number;
   notVoting: number;
 }
 
@@ -22,8 +24,11 @@ export interface ChamberVote {
   result: "Passed" | "Failed";
   yes: number;
   no: number;
+  present?: number;
   notVoting: number;
   parties: PartyVote[];
+  sourceUrl?: string;
+  rollNumber?: number;
 }
 
 export interface MemberVote {

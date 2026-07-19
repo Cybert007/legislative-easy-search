@@ -4,14 +4,14 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <div className="shell header-inner">
-        <Link className="brand" href="/" aria-label="Congress, Clearly home">
+        <Link className="brand" href="/" aria-label="Full Transparency home">
           <span className="brand-mark" aria-hidden="true">
             <i />
             <i />
             <i />
           </span>
           <span>
-            <strong>Congress, Clearly</strong>
+            <strong>Full Transparency</strong>
             <small>The public record, made visible.</small>
           </span>
         </Link>

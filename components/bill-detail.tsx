@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { Bill, Chamber, Party, VotePosition } from "@/lib/types";
 import { VoteSummary } from "./vote-summary";
 
-export function BillDetail({ bill }: { bill: Bill }) {
+export function BillDetail({ bill, isLive = false }: { bill: Bill; isLive?: boolean }) {
   const [search, setSearch] = useState("");
   const [chamber, setChamber] = useState<"all" | Chamber>("all");
   const [party, setParty] = useState<"all" | Party>("all");
@@ -31,7 +31,7 @@ export function BillDetail({ bill }: { bill: Bill }) {
       <section className="detail-hero">
         <div className="shell detail-hero-inner">
           <Link className="back-link" href="/">← Back to search</Link>
-          <div className="demo-note detail-demo"><strong>Prototype data</strong><span>This record is illustrative and not an official legislative claim.</span></div>
+          <div className="demo-note detail-demo"><strong>{isLive ? "Official public record" : "Local preview data"}</strong><span>{isLive ? "Sources are linked directly from Congress.gov, the House Clerk, the U.S. Senate, and GovInfo where available." : "This record is illustrative and not an official legislative claim."}</span></div>
           <div className="detail-title-row">
             <div>
               <div className="bill-meta">
@@ -86,7 +86,7 @@ export function BillDetail({ bill }: { bill: Bill }) {
             <div>
               <p className="eyebrow">Individual roll call</p>
               <h2 id="member-votes-title">How lawmakers voted</h2>
-              <p>Showing {votes.length} of {bill.memberVotes.length} demonstration records.</p>
+              <p>Showing {votes.length} of {bill.memberVotes.length} {isLive ? "official roll-call records" : "demonstration records"}.</p>
             </div>
             <label className="member-search">
               <span className="sr-only">Search lawmakers</span>
@@ -95,7 +95,7 @@ export function BillDetail({ bill }: { bill: Bill }) {
           </div>
           <div className="table-filters">
             <CompactSelect label="Chamber" value={chamber} setValue={(value) => setChamber(value as "all" | Chamber)} options={[["all", "All chambers"], ["House", "House"], ["Senate", "Senate"]]} />
-            <CompactSelect label="Party" value={party} setValue={(value) => setParty(value as "all" | Party)} options={[["all", "All parties"], ["Democratic", "Democratic"], ["Republican", "Republican"], ["Independent", "Independent"]]} />
+            <CompactSelect label="Party" value={party} setValue={(value) => setParty(value as "all" | Party)} options={[["all", "All parties"], ["Democratic", "Democratic"], ["Republican", "Republican"], ["Independent", "Independent"], ["Other", "Other"]]} />
             <CompactSelect label="State" value={state} setValue={setState} options={[["all", "All states"], ...states.map((item) => [item, item] as [string, string])]} />
             <CompactSelect label="Position" value={position} setValue={(value) => setPosition(value as "all" | VotePosition)} options={[["all", "Any position"], ["Yes", "Yes"], ["No", "No"], ["Present", "Present"], ["Not voting", "Not voting"]]} />
           </div>

@@ -73,6 +73,27 @@ export function searchBills(
     .map(({ bill }) => bill);
 }
 
+export function filterBills(billsToFilter: Bill[], filters: BillSearchFilters = {}): Bill[] {
+  const now = new Date();
+  return billsToFilter.filter((bill) => {
+    if (filters.status && filters.status !== "all" && bill.status !== filters.status) return false;
+    if (filters.chamber && filters.chamber !== "all") {
+      const available = filters.chamber === "House" ? bill.houseVote : bill.senateVote;
+      if (!available) return false;
+    }
+    if (filters.party && filters.party !== "all" && !bill.memberVotes.some((vote) => vote.party === filters.party)) return false;
+    if (filters.state && filters.state !== "all" && !bill.memberVotes.some((vote) => vote.state === filters.state)) return false;
+    if (filters.position && filters.position !== "all" && !bill.memberVotes.some((vote) => vote.position === filters.position)) return false;
+    if (filters.dateRange && filters.dateRange !== "all") {
+      const years = Number.parseInt(filters.dateRange, 10);
+      const cutoff = new Date(now);
+      cutoff.setUTCFullYear(now.getUTCFullYear() - years);
+      if (new Date(bill.lastActionDate) < cutoff) return false;
+    }
+    return true;
+  });
+}
+
 // Live-data connection points:
 // 1. Replace getAllBills/getBillById with Congress.gov bill, summary and action fetches.
 // 2. Normalize House Clerk and Senate roll-call XML into ChamberVote/MemberVote.
