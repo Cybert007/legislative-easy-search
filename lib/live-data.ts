@@ -15,7 +15,28 @@ import type {
 const CONGRESS_BASE = "https://api.congress.gov/v3";
 const GOVINFO_SEARCH = "https://api.govinfo.gov/search";
 const DEFAULT_RESULT_COUNT = 6;
+const FILTERED_CANDIDATE_COUNT = 30;
+const ENRICHMENT_BATCH_SIZE = 6;
 const CACHE_SECONDS = 60 * 60 * 6;
+
+type SearchIntent = {
+  topic: string;
+  start: string;
+  end: string;
+  dateLabel: string;
+  votesOnly: boolean;
+  chamber?: Chamber;
+  statuses: BillStatus[];
+  party?: Party;
+  position?: VotePosition;
+  bipartisanOnly: boolean;
+  sort: "relevance" | "latest-action" | "latest-vote";
+};
+
+export type LiveSearchResult = {
+  bills: Bill[];
+  interpretation: string[];
+};
 
 type BillReference = {
   congress: number;
@@ -48,18 +69,27 @@ export function liveDataConfigured() {
   return Boolean(getCongressKey() && getGovInfoKey());
 }
 
-export async function searchLiveBills(question: string): Promise<Bill[]> {
-  const topic = extractTopic(question);
-  const { start, end } = extractDateRange(question);
-  const references = await searchGovInfo(topic, start, end);
-  const settled = await Promise.allSettled(
-    references.slice(0, DEFAULT_RESULT_COUNT).map((reference) => getLiveBill(reference)),
-  );
+export async function searchLiveBills(question: string): Promise<LiveSearchResult> {
+  const intent = parseSearchIntent(question);
+  const requiresBackfill = intent.votesOnly
+    || intent.statuses.length > 0
+    || Boolean(intent.chamber || intent.party || intent.position || intent.bipartisanOnly);
+  const references = await searchGovInfo(intent, requiresBackfill ? FILTERED_CANDIDATE_COUNT : 12);
+  const matchingBills: Bill[] = [];
 
-  return settled
-    .filter((result): result is PromiseFulfilledResult<Bill> => result.status === "fulfilled")
-    .map((result) => result.value)
-    .filter((bill) => matchesQuestionIntent(bill, question));
+  for (let index = 0; index < references.length && matchingBills.length < DEFAULT_RESULT_COUNT; index += ENRICHMENT_BATCH_SIZE) {
+    const batch = references.slice(index, index + ENRICHMENT_BATCH_SIZE);
+    const settled = await Promise.allSettled(batch.map((reference) => getLiveBill(reference)));
+    matchingBills.push(...settled
+      .filter((result): result is PromiseFulfilledResult<Bill> => result.status === "fulfilled")
+      .map((result) => result.value)
+      .filter((bill) => matchesSearchIntent(bill, intent)));
+  }
+
+  return {
+    bills: sortForIntent(matchingBills, intent).slice(0, DEFAULT_RESULT_COUNT),
+    interpretation: describeIntent(intent),
+  };
 }
 
 export async function getLiveBillById(id: string): Promise<Bill | null> {
@@ -72,26 +102,37 @@ export async function getLiveBillById(id: string): Promise<Bill | null> {
   });
 }
 
-async function searchGovInfo(topic: string, start: string, end: string): Promise<BillReference[]> {
+async function searchGovInfo(intent: SearchIntent, candidateLimit: number): Promise<BillReference[]> {
   const key = getGovInfoKey();
   if (!key) throw new Error("GOVINFO_API_KEY is not configured.");
 
-  const safeTopic = topic.replace(/[():]/g, " ").replace(/\s+/g, " ").trim();
-  const query = [
-    "collection:(BILLS)",
-    safeTopic ? `(${safeTopic})` : "congress",
-    `publishdate:range(${start},${end})`,
-  ].join(" AND ");
+  const safeTopic = intent.topic.replace(/[():"]/g, " ").replace(/\s+/g, " ").trim();
+  const queryParts = ["collection:(BILLS)"];
+  if (safeTopic) queryParts.push(`(${topicSearchExpression(safeTopic)})`);
+  if (intent.votesOnly) {
+    if (!intent.statuses.some((status) => status === "failed_house" || status === "failed_senate")) {
+      queryParts.push("(billversion:eh OR billversion:es OR billversion:enr OR billversion:eah OR billversion:eas)");
+    }
+  } else if (intent.statuses.includes("became_law")) {
+    queryParts.push("(billversion:enr OR billversion:renr)");
+  } else if (intent.statuses.some((status) => status === "passed_house" || status === "passed_senate")) {
+    queryParts.push("(billversion:eh OR billversion:es OR billversion:enr)");
+  }
+  queryParts.push(`publishdate:range(${intent.start},${intent.end})`);
+  const query = queryParts.join(" AND ");
 
   const response = await fetch(`${GOVINFO_SEARCH}?api_key=${encodeURIComponent(key)}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       query,
-      pageSize: "40",
+      pageSize: "100",
       offsetMark: "*",
       resultLevel: "package",
-      sorts: [{ field: "score", sortOrder: "DESC" }],
+      sorts: [{
+        field: intent.sort === "relevance" ? "score" : "publishdate",
+        sortOrder: "DESC",
+      }],
     }),
     signal: AbortSignal.timeout(15_000),
   });
@@ -119,7 +160,7 @@ async function searchGovInfo(topic: string, start: string, end: string): Promise
       govInfoDate: result.dateIssued,
       govInfoTitle: result.title,
     });
-    if (references.length >= DEFAULT_RESULT_COUNT) break;
+    if (references.length >= candidateLimit) break;
   }
 
   return references;
@@ -428,40 +469,174 @@ function findAction(actions: CongressAction[], pattern: RegExp, chamber?: Chambe
     && (!chamber || action.recordedVotes?.some((vote) => vote.chamber === chamber) || action.text.includes(chamber)));
 }
 
+function parseSearchIntent(question: string): SearchIntent {
+  const normalized = question.toLowerCase();
+  const party: Party | undefined = /\b(?:democrat|democrats|democratic)\b/.test(normalized)
+    ? "Democratic"
+    : /\b(?:republican|republicans|gop)\b/.test(normalized)
+      ? "Republican"
+      : /\b(?:independent|independents)\b/.test(normalized)
+        ? "Independent"
+        : undefined;
+  const position: VotePosition | undefined = /\bvoted?\s+(?:yes|yea|for|in favor)\b/.test(normalized)
+    ? "Yes"
+    : /\bvoted?\s+(?:no|nay|against)\b/.test(normalized)
+      ? "No"
+      : undefined;
+  const bipartisanOnly = /\bbipartisan\b|\bboth parties\b/.test(normalized);
+  const votesOnly = /\bvote(?:d|s)?\b|\broll[ -]?call\b/.test(normalized)
+    || Boolean(party || position || bipartisanOnly);
+  const mentionsHouse = /\bhouse\b|\brepresentatives?\b/.test(normalized);
+  const mentionsSenate = /\bsenate\b|\bsenators?\b/.test(normalized);
+  const chamber = votesOnly && mentionsHouse !== mentionsSenate
+    ? (mentionsHouse ? "House" : "Senate")
+    : undefined;
+  const statuses: BillStatus[] = [];
+  if (/\bbecame law\b|\bsigned into law\b|\benacted\b/.test(normalized)) {
+    statuses.push("became_law");
+  } else if (/\bfailed\b|\brejected\b|\bdid not pass\b/.test(normalized)) {
+    statuses.push("failed_house", "failed_senate");
+  } else if (/\bintroduced only\b|\bnewly introduced\b/.test(normalized)) {
+    statuses.push("introduced");
+  } else if (/\bpassed\b/.test(normalized)) {
+    statuses.push("passed_house", "passed_senate", "became_law");
+  }
+  const { start, end, label: dateLabel } = extractDateRange(question);
+  const wantsLatest = /\bmost recent\b|\blatest\b|\bnewest\b|\brecent\b/.test(normalized);
+
+  return {
+    topic: extractTopic(question),
+    start,
+    end,
+    dateLabel,
+    votesOnly,
+    chamber,
+    statuses,
+    party,
+    position,
+    bipartisanOnly,
+    sort: wantsLatest ? (votesOnly ? "latest-vote" : "latest-action") : "relevance",
+  };
+}
+
 function extractTopic(question: string) {
   const ignored = new Set([
     "a", "about", "and", "are", "bill", "bills", "congress", "did", "do", "federal",
-    "for", "have", "how", "in", "issue", "issues", "last", "law", "laws", "legislation",
-    "me", "of", "on", "passed", "past", "policies", "policy", "recent", "show", "the",
-    "this", "to", "vote", "voted", "votes", "what", "which", "year", "years",
+    "for", "give", "gop", "had", "has", "have", "having", "how", "in", "introduced",
+    "issue", "issues", "last", "latest", "law", "laws", "legislation", "list", "me", "most",
+    "newest", "no", "of", "on", "only", "passed", "past", "policies", "policy", "received",
+    "recent", "recorded", "rejected", "republican", "republicans", "democrat", "democrats",
+    "democratic", "independent", "independents", "results", "roll", "call", "show", "signed",
+    "that", "the", "this", "to", "vote", "voted", "votes", "what", "when", "where", "which",
+    "with", "year", "years", "yes", "bipartisan", "both", "parties", "house", "senate",
   ]);
   const tokens = question
     .toLowerCase()
     .replace(/[^a-z0-9\s-]/g, " ")
     .split(/\s+/)
     .filter((token) => token.length > 1 && !ignored.has(token) && !/^\d+$/.test(token));
-  return tokens.join(" ") || "public policy";
+  return tokens.join(" ");
 }
 
 function extractDateRange(question: string) {
   const now = new Date();
   const end = now.toISOString().slice(0, 10);
   const yearsMatch = question.match(/(?:past|last)\s+(\d+)\s+years?/i);
+  const monthsMatch = question.match(/(?:past|last)\s+(\d+)\s+months?/i);
+  const daysMatch = question.match(/(?:past|last)\s+(\d+)\s+days?/i);
   const explicitYear = question.match(/\b(20\d{2})\b/);
-  const startDate = new Date(Date.UTC(now.getUTCFullYear() - (yearsMatch ? Number(yearsMatch[1]) : 5), now.getUTCMonth(), now.getUTCDate()));
-  if (/\b(?:past|last)\s+year\b/i.test(question)) startDate.setUTCFullYear(now.getUTCFullYear() - 1);
-  if (/\bthis year\b/i.test(question)) return { start: `${now.getUTCFullYear()}-01-01`, end };
-  if (explicitYear) return { start: `${explicitYear[1]}-01-01`, end: `${explicitYear[1]}-12-31` };
-  return { start: startDate.toISOString().slice(0, 10), end };
+  const startDate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  if (yearsMatch) startDate.setUTCFullYear(startDate.getUTCFullYear() - Number(yearsMatch[1]));
+  else if (monthsMatch) startDate.setUTCMonth(startDate.getUTCMonth() - Number(monthsMatch[1]));
+  else if (daysMatch) startDate.setUTCDate(startDate.getUTCDate() - Number(daysMatch[1]));
+  else startDate.setUTCFullYear(startDate.getUTCFullYear() - 5);
+  if (/\b(?:past|last)\s+year\b/i.test(question)) {
+    startDate.setTime(Date.UTC(now.getUTCFullYear() - 1, now.getUTCMonth(), now.getUTCDate()));
+  }
+  if (/\bthis year\b/i.test(question)) return { start: `${now.getUTCFullYear()}-01-01`, end, label: "This year" };
+  if (explicitYear) return { start: `${explicitYear[1]}-01-01`, end: `${explicitYear[1]}-12-31`, label: explicitYear[1] };
+  const label = yearsMatch
+    ? `Past ${yearsMatch[1]} ${Number(yearsMatch[1]) === 1 ? "year" : "years"}`
+    : monthsMatch
+      ? `Past ${monthsMatch[1]} ${Number(monthsMatch[1]) === 1 ? "month" : "months"}`
+      : daysMatch
+        ? `Past ${daysMatch[1]} ${Number(daysMatch[1]) === 1 ? "day" : "days"}`
+        : /\b(?:past|last)\s+year\b/i.test(question)
+          ? "Past year"
+          : "Past 5 years";
+  return { start: startDate.toISOString().slice(0, 10), end, label };
 }
 
-function matchesQuestionIntent(bill: Bill, question: string) {
-  const normalized = question.toLowerCase();
-  if (/became law|signed into law/.test(normalized)) return bill.status === "became_law";
-  if (/\bpassed\b/.test(normalized)) {
-    return bill.status === "became_law" || bill.status === "passed_house" || bill.status === "passed_senate";
+function topicSearchExpression(topic: string) {
+  const concepts: Array<{ pattern: RegExp; terms: string }> = [
+    { pattern: /\bartificial intelligence\b|\bai\b/i, terms: '("artificial intelligence" OR "machine learning" OR AI)' },
+    { pattern: /\bchild\s*care\b|\bchildcare\b/i, terms: '("child care" OR childcare OR "dependent care")' },
+    { pattern: /\bhealth\s*care\b|\bhealthcare\b/i, terms: '("health care" OR healthcare OR medical)' },
+    { pattern: /\bveterans?\b/i, terms: '(veteran OR veterans OR "Department of Veterans Affairs")' },
+    { pattern: /\bsocial security\b/i, terms: '("Social Security" OR OASDI)' },
+  ];
+  let remaining = topic;
+  const groups: string[] = [];
+  for (const concept of concepts) {
+    if (!concept.pattern.test(remaining)) continue;
+    groups.push(concept.terms);
+    remaining = remaining.replace(concept.pattern, " ");
+  }
+  groups.push(...remaining.split(/\s+/).filter(Boolean));
+  return groups.join(" AND ");
+}
+
+function matchesSearchIntent(bill: Bill, intent: SearchIntent) {
+  const availableVotes = [bill.houseVote, bill.senateVote].filter((vote): vote is ChamberVote => Boolean(vote));
+  if (intent.votesOnly) {
+    if (intent.chamber && !availableVotes.some((vote) => vote.chamber === intent.chamber)) return false;
+    if (!intent.chamber && availableVotes.length === 0) return false;
+  }
+  if (intent.statuses.length > 0 && !intent.statuses.includes(bill.status)) return false;
+  if (intent.party || intent.position) {
+    const hasMatchingMember = bill.memberVotes.some((vote) => {
+      if (intent.party && vote.party !== intent.party) return false;
+      if (intent.position && vote.position !== intent.position) return false;
+      if (intent.chamber && vote.chamber !== intent.chamber) return false;
+      return true;
+    });
+    if (!hasMatchingMember) return false;
+  }
+  if (intent.bipartisanOnly) {
+    const hasBipartisanYesVote = availableVotes.some((vote) => {
+      const democratic = vote.parties.find((party) => party.party === "Democratic");
+      const republican = vote.parties.find((party) => party.party === "Republican");
+      return Boolean(democratic?.yes && republican?.yes);
+    });
+    if (!hasBipartisanYesVote) return false;
   }
   return true;
+}
+
+function latestVoteDate(bill: Bill) {
+  return [bill.houseVote?.date, bill.senateVote?.date].filter((date): date is string => Boolean(date)).sort().at(-1) ?? "";
+}
+
+function sortForIntent(bills: Bill[], intent: SearchIntent) {
+  if (intent.sort === "latest-vote") {
+    return bills.sort((a, b) => latestVoteDate(b).localeCompare(latestVoteDate(a)) || b.lastActionDate.localeCompare(a.lastActionDate));
+  }
+  if (intent.sort === "latest-action") {
+    return bills.sort((a, b) => b.lastActionDate.localeCompare(a.lastActionDate));
+  }
+  return bills;
+}
+
+function describeIntent(intent: SearchIntent) {
+  const labels = [intent.topic ? `Topic: ${intent.topic}` : "All federal topics", intent.dateLabel];
+  if (intent.votesOnly) labels.push(intent.chamber ? `${intent.chamber} final-passage votes only` : "Recorded final-passage votes only");
+  if (intent.statuses.length === 1 && intent.statuses[0] === "became_law") labels.push("Became law");
+  else if (intent.statuses.some((status) => status.startsWith("failed"))) labels.push("Failed measures");
+  else if (intent.statuses.includes("passed_house")) labels.push("Passed a chamber");
+  if (intent.party) labels.push(`${intent.party} members${intent.position ? ` voting ${intent.position}` : ""}`);
+  if (intent.bipartisanOnly) labels.push("Bipartisan yes votes");
+  if (intent.sort !== "relevance") labels.push(intent.sort === "latest-vote" ? "Newest vote first" : "Latest action first");
+  return labels;
 }
 
 function parseGovInfoPackageId(packageId: string): BillReference | null {

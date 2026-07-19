@@ -7,7 +7,7 @@ Production searches use official GovInfo, Congress.gov, House Clerk, and U.S. Se
 ## What is included
 
 - Search-first responsive homepage with four example questions
-- Live topic search across official federal bill content and metadata
+- Intent-aware natural-language search across official federal bill content and metadata, including vote, status, party, chamber, recency, and date requirements
 - Bill result cards with status, House/Senate outcomes, party totals, and dates
 - One-click bill-card image copying with automatic PNG download fallback
 - Responsive ad-ready page frame with desktop side rails and a mobile-safe bottom placement

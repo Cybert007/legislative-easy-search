@@ -7,6 +7,7 @@ The app now searches official federal records on demand without downloading or h
 ```text
 Guest question
   → app/api/search/route.ts
+  → structured intent parsing (topic, date, status, chamber, party, vote requirement, sort order)
   → GovInfo Search Service (topic and date discovery)
   → Congress.gov API (bill details, summaries, actions, recorded-vote references)
   → Congress.gov House vote endpoints / House Clerk XML fallback
@@ -40,7 +41,8 @@ Both can contain the same api.data.gov key. Apply them to Production, Preview, a
 ## Deliberate first-version limits
 
 - Search defaults to the past five years unless the question supplies another year or time period.
-- The first six relevant bills or joint resolutions are enriched on demand.
+- Up to 30 candidates are considered in six-record batches when a question requires votes, status, party, or chamber constraints; retrieval stops as soon as six qualifying measures are found.
+- Queries requesting votes return only measures with an official recorded final-passage roll call and sort by vote date when the guest asks for the newest or most recent results.
 - Final-passage roll calls are prioritized. Voice votes correctly appear without individual member positions.
 - Congress.gov’s official plain-language summary is used when available; the UI says when one has not yet been published.
 - No PDFs, bill text, or bulk datasets are stored by the app.

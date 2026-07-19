@@ -23,8 +23,8 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const bills = await searchLiveBills(query);
-    return NextResponse.json({ bills, source: "live" }, {
+    const result = await searchLiveBills(query);
+    return NextResponse.json({ ...result, source: "live" }, {
       headers: { "Cache-Control": "public, s-maxage=1800, stale-while-revalidate=86400" },
     });
   } catch (error) {

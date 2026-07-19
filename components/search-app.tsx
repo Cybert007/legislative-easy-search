@@ -29,6 +29,7 @@ export function SearchApp() {
   const [bills, setBills] = useState<Bill[]>([]);
   const [source, setSource] = useState<"live" | "mock" | null>(null);
   const [notice, setNotice] = useState("");
+  const [interpretation, setInterpretation] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
@@ -51,16 +52,18 @@ export function SearchApp() {
     setBills([]);
     setError("");
     setNotice("");
+    setInterpretation([]);
     setIsLoading(true);
     window.setTimeout(() => document.getElementById("results")?.scrollIntoView({ behavior: "smooth" }), 50);
 
     try {
       const response = await fetch(`/api/search?q=${encodeURIComponent(clean)}`);
-      const data = await response.json() as { bills?: Bill[]; source?: "live" | "mock"; notice?: string; error?: string };
+      const data = await response.json() as { bills?: Bill[]; source?: "live" | "mock"; notice?: string; interpretation?: string[]; error?: string };
       if (!response.ok) throw new Error(data.error || "Search failed.");
       setBills(data.bills ?? []);
       setSource(data.source ?? "live");
       setNotice(data.notice ?? "");
+      setInterpretation(data.interpretation ?? []);
     } catch (searchError) {
       setError(searchError instanceof Error ? searchError.message : "The search could not be completed.");
     } finally {
@@ -139,6 +142,7 @@ export function SearchApp() {
                 setBills([]);
                 setError("");
                 setSource(null);
+                setInterpretation([]);
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }}>Start over</button>
             </div>
@@ -163,6 +167,13 @@ export function SearchApp() {
                 ["all", "Any date"], ["1y", "Past year"], ["3y", "Past 3 years"], ["5y", "Past 5 years"],
               ]} />
             </div>}
+
+            {!isLoading && !error && interpretation.length > 0 && (
+              <div className="search-interpretation" aria-label="How your question was interpreted">
+                <strong>Understood as</strong>
+                <div>{interpretation.map((item) => <span key={item}>{item}</span>)}</div>
+              </div>
+            )}
 
             <div className="result-list">
               {isLoading && (

@@ -101,6 +101,10 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .filter-field { position: relative; }
 .filter-field > span { position: absolute; z-index: 1; left: 13px; top: 8px; color: var(--muted); font-size: 9px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; pointer-events: none; }
 .filter-field select { width: 100%; height: 57px; padding: 21px 32px 5px 12px; border: 1px solid var(--line); border-radius: 11px; background: white; color: var(--ink); cursor: pointer; font-size: 12px; }
+.search-interpretation { margin: -14px 0 30px; display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 10px; }
+.search-interpretation > strong { flex: 0 0 auto; color: var(--ink); font-size: 9px; letter-spacing: .07em; text-transform: uppercase; }
+.search-interpretation > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.search-interpretation span { padding: 6px 8px; border: 1px solid var(--line); border-radius: 999px; background: white; }
 .result-list { display: grid; gap: 18px; }
 .bill-card { padding: 30px; border: 1px solid var(--line); border-radius: 20px; background: white; box-shadow: 0 8px 25px rgba(23,33,28,.035); }
 .bill-card-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 30px; align-items: start; }
@@ -290,6 +294,7 @@ td small { display: block; margin-top: 3px; color: var(--muted); font-size: 9px;
   .demo-note { align-items: flex-start; flex-direction: column; gap: 4px; }
   .results-heading { align-items: flex-start; flex-direction: column; }
   .filters { grid-template-columns: repeat(2, 1fr); }
+  .search-interpretation { margin-top: -8px; align-items: flex-start; flex-direction: column; }
   .bill-card { padding: 20px; border-radius: 15px; }
   .bill-card-top { grid-template-columns: 1fr; gap: 12px; }
   .bill-card h2 { font-size: 21px; }
