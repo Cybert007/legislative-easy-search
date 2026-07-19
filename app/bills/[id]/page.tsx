@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { AdSupportedLayout } from "@/components/ad-supported-layout";
 import { BillDetail } from "@/components/bill-detail";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -17,5 +18,5 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
     }
   }
   if (!bill) notFound();
-  return <><SiteHeader /><BillDetail bill={bill} isLive={isLiveId} /><SiteFooter /></>;
+  return <><SiteHeader /><AdSupportedLayout><BillDetail bill={bill} isLive={isLiveId} /></AdSupportedLayout><SiteFooter /></>;
 }

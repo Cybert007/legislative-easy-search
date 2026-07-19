@@ -10,6 +10,7 @@ Production searches use official GovInfo, Congress.gov, House Clerk, and U.S. Se
 - Live topic search across official federal bill content and metadata
 - Bill result cards with status, House/Senate outcomes, party totals, and dates
 - One-click bill-card image copying with automatic PNG download fallback
+- Responsive ad-ready page frame with desktop side rails and a mobile-safe bottom placement
 - Search filters for chamber, party, state, vote position, date range, and bill status
 - Detail pages with a legislative timeline, chamber votes, source links, and a searchable/filterable lawmaker table
 - Live representative finder using the official Census geocoder, House Clerk member directory, and Senate contact directory
