@@ -1,0 +1,307 @@
+[
+  {
+    "id": "hr-2841-118",
+    "number": "H.R. 2841",
+    "congress": 118,
+    "title": "Veterans Community Care Improvement Act",
+    "shortTitle": "Veterans Community Care Improvement Act",
+    "topics": ["veterans", "healthcare", "rural health"],
+    "summary": "Would expand access to community healthcare providers for eligible veterans and update reimbursement and scheduling procedures.",
+    "introducedDate": "2024-03-14",
+    "lastActionDate": "2024-12-18",
+    "status": "became_law",
+    "statusLabel": "Became law",
+    "timeline": [
+      { "label": "Introduced", "date": "Mar 14, 2024", "state": "complete" },
+      { "label": "Passed House", "date": "Jun 6, 2024", "state": "complete" },
+      { "label": "Passed Senate", "date": "Nov 21, 2024", "state": "complete" },
+      { "label": "Signed", "date": "Dec 18, 2024", "state": "complete" }
+    ],
+    "houseVote": {
+      "chamber": "House",
+      "date": "2024-06-06",
+      "question": "On passage",
+      "result": "Passed",
+      "yes": 378,
+      "no": 48,
+      "notVoting": 8,
+      "parties": [
+        { "party": "Democratic", "yes": 196, "no": 12, "notVoting": 5 },
+        { "party": "Republican", "yes": 182, "no": 36, "notVoting": 3 }
+      ]
+    },
+    "senateVote": {
+      "chamber": "Senate",
+      "date": "2024-11-21",
+      "question": "On passage",
+      "result": "Passed",
+      "yes": 86,
+      "no": 12,
+      "notVoting": 2,
+      "parties": [
+        { "party": "Democratic", "yes": 44, "no": 2, "notVoting": 1 },
+        { "party": "Republican", "yes": 39, "no": 10, "notVoting": 1 },
+        { "party": "Independent", "yes": 3, "no": 0, "notVoting": 0 }
+      ]
+    },
+    "memberVotes": [
+      { "id": "m01", "name": "Avery Bennett", "party": "Democratic", "state": "CA", "chamber": "House", "district": "12", "position": "Yes" },
+      { "id": "m02", "name": "Jordan Brooks", "party": "Republican", "state": "TX", "chamber": "House", "district": "21", "position": "Yes" },
+      { "id": "m03", "name": "Cameron Davis", "party": "Democratic", "state": "IL", "chamber": "House", "district": "7", "position": "No" },
+      { "id": "m04", "name": "Morgan Ellis", "party": "Republican", "state": "OH", "chamber": "House", "district": "4", "position": "Yes" },
+      { "id": "m05", "name": "Riley Foster", "party": "Democratic", "state": "WA", "chamber": "House", "district": "9", "position": "Yes" },
+      { "id": "m06", "name": "Taylor Grant", "party": "Republican", "state": "FL", "chamber": "House", "district": "16", "position": "No" },
+      { "id": "m07", "name": "Casey Hart", "party": "Democratic", "state": "MI", "chamber": "Senate", "district": null, "position": "Yes" },
+      { "id": "m08", "name": "Drew Iverson", "party": "Republican", "state": "UT", "chamber": "Senate", "district": null, "position": "Yes" },
+      { "id": "m09", "name": "Jamie Kim", "party": "Independent", "state": "ME", "chamber": "Senate", "district": null, "position": "Yes" },
+      { "id": "m10", "name": "Reese Lawson", "party": "Republican", "state": "MO", "chamber": "Senate", "district": null, "position": "No" }
+    ],
+    "sources": [
+      { "label": "Congress.gov bill record", "url": "https://www.congress.gov/" },
+      { "label": "House Clerk roll calls", "url": "https://clerk.house.gov/Votes" },
+      { "label": "Senate roll calls", "url": "https://www.senate.gov/legislative/votes_new.htm" }
+    ]
+  },
+  {
+    "id": "s-908-118",
+    "number": "S. 908",
+    "congress": 118,
+    "title": "Child Care Affordability and Access Act",
+    "shortTitle": "Child Care Affordability and Access Act",
+    "topics": ["childcare", "families", "education"],
+    "summary": "Would create competitive grants for states that expand licensed child care capacity and cap costs for qualifying families.",
+    "introducedDate": "2024-02-27",
+    "lastActionDate": "2024-09-12",
+    "status": "failed_senate",
+    "statusLabel": "Failed in Senate",
+    "timeline": [
+      { "label": "Introduced", "date": "Feb 27, 2024", "state": "complete" },
+      { "label": "Committee", "date": "May 16, 2024", "state": "complete" },
+      { "label": "Senate vote", "date": "Sep 12, 2024", "state": "failed" },
+      { "label": "House", "date": "No action", "state": "pending" }
+    ],
+    "houseVote": null,
+    "senateVote": {
+      "chamber": "Senate",
+      "date": "2024-09-12",
+      "question": "On passage",
+      "result": "Failed",
+      "yes": 49,
+      "no": 50,
+      "notVoting": 1,
+      "parties": [
+        { "party": "Democratic", "yes": 45, "no": 1, "notVoting": 1 },
+        { "party": "Republican", "yes": 2, "no": 49, "notVoting": 0 },
+        { "party": "Independent", "yes": 2, "no": 0, "notVoting": 0 }
+      ]
+    },
+    "memberVotes": [
+      { "id": "m07", "name": "Casey Hart", "party": "Democratic", "state": "MI", "chamber": "Senate", "district": null, "position": "Yes" },
+      { "id": "m08", "name": "Drew Iverson", "party": "Republican", "state": "UT", "chamber": "Senate", "district": null, "position": "No" },
+      { "id": "m09", "name": "Jamie Kim", "party": "Independent", "state": "ME", "chamber": "Senate", "district": null, "position": "Yes" },
+      { "id": "m10", "name": "Reese Lawson", "party": "Republican", "state": "MO", "chamber": "Senate", "district": null, "position": "No" },
+      { "id": "m11", "name": "Alex Monroe", "party": "Democratic", "state": "NM", "chamber": "Senate", "district": null, "position": "Yes" },
+      { "id": "m12", "name": "Parker Nolan", "party": "Republican", "state": "NE", "chamber": "Senate", "district": null, "position": "Not voting" }
+    ],
+    "sources": [
+      { "label": "Congress.gov bill record", "url": "https://www.congress.gov/" },
+      { "label": "Senate roll calls", "url": "https://www.senate.gov/legislative/votes_new.htm" }
+    ]
+  },
+  {
+    "id": "hr-5102-118",
+    "number": "H.R. 5102",
+    "congress": 118,
+    "title": "Artificial Intelligence Accountability Act",
+    "shortTitle": "AI Accountability Act",
+    "topics": ["artificial intelligence", "AI regulation", "technology", "consumer protection"],
+    "summary": "Would require impact assessments and public reporting for certain high-risk automated decision systems used in federally regulated services.",
+    "introducedDate": "2023-08-01",
+    "lastActionDate": "2024-07-24",
+    "status": "passed_house",
+    "statusLabel": "Passed House",
+    "timeline": [
+      { "label": "Introduced", "date": "Aug 1, 2023", "state": "complete" },
+      { "label": "Committee", "date": "Apr 10, 2024", "state": "complete" },
+      { "label": "Passed House", "date": "Jul 24, 2024", "state": "complete" },
+      { "label": "Senate", "date": "Awaiting action", "state": "current" }
+    ],
+    "houseVote": {
+      "chamber": "House",
+      "date": "2024-07-24",
+      "question": "On passage",
+      "result": "Passed",
+      "yes": 247,
+      "no": 181,
+      "notVoting": 6,
+      "parties": [
+        { "party": "Democratic", "yes": 176, "no": 30, "notVoting": 2 },
+        { "party": "Republican", "yes": 71, "no": 151, "notVoting": 4 }
+      ]
+    },
+    "senateVote": null,
+    "memberVotes": [
+      { "id": "m01", "name": "Avery Bennett", "party": "Democratic", "state": "CA", "chamber": "House", "district": "12", "position": "Yes" },
+      { "id": "m02", "name": "Jordan Brooks", "party": "Republican", "state": "TX", "chamber": "House", "district": "21", "position": "No" },
+      { "id": "m03", "name": "Cameron Davis", "party": "Democratic", "state": "IL", "chamber": "House", "district": "7", "position": "Yes" },
+      { "id": "m04", "name": "Morgan Ellis", "party": "Republican", "state": "OH", "chamber": "House", "district": "4", "position": "Yes" },
+      { "id": "m05", "name": "Riley Foster", "party": "Democratic", "state": "WA", "chamber": "House", "district": "9", "position": "Yes" },
+      { "id": "m06", "name": "Taylor Grant", "party": "Republican", "state": "FL", "chamber": "House", "district": "16", "position": "No" }
+    ],
+    "sources": [
+      { "label": "Congress.gov bill record", "url": "https://www.congress.gov/" },
+      { "label": "House Clerk roll calls", "url": "https://clerk.house.gov/Votes" }
+    ]
+  },
+  {
+    "id": "s-2140-118",
+    "number": "S. 2140",
+    "congress": 118,
+    "title": "Rural Health Workforce Expansion Act",
+    "shortTitle": "Rural Health Workforce Expansion Act",
+    "topics": ["healthcare", "rural health", "workforce", "hospitals"],
+    "summary": "Would expand training grants and loan repayment programs for clinicians who commit to serving rural and medically underserved communities.",
+    "introducedDate": "2023-06-22",
+    "lastActionDate": "2024-10-04",
+    "status": "became_law",
+    "statusLabel": "Became law",
+    "timeline": [
+      { "label": "Introduced", "date": "Jun 22, 2023", "state": "complete" },
+      { "label": "Passed Senate", "date": "Feb 8, 2024", "state": "complete" },
+      { "label": "Passed House", "date": "Sep 17, 2024", "state": "complete" },
+      { "label": "Signed", "date": "Oct 4, 2024", "state": "complete" }
+    ],
+    "houseVote": {
+      "chamber": "House",
+      "date": "2024-09-17",
+      "question": "On passage",
+      "result": "Passed",
+      "yes": 401,
+      "no": 23,
+      "notVoting": 10,
+      "parties": [
+        { "party": "Democratic", "yes": 202, "no": 4, "notVoting": 2 },
+        { "party": "Republican", "yes": 199, "no": 19, "notVoting": 8 }
+      ]
+    },
+    "senateVote": {
+      "chamber": "Senate",
+      "date": "2024-02-08",
+      "question": "On passage",
+      "result": "Passed",
+      "yes": 91,
+      "no": 7,
+      "notVoting": 2,
+      "parties": [
+        { "party": "Democratic", "yes": 45, "no": 1, "notVoting": 1 },
+        { "party": "Republican", "yes": 43, "no": 6, "notVoting": 1 },
+        { "party": "Independent", "yes": 3, "no": 0, "notVoting": 0 }
+      ]
+    },
+    "memberVotes": [
+      { "id": "m01", "name": "Avery Bennett", "party": "Democratic", "state": "CA", "chamber": "House", "district": "12", "position": "Yes" },
+      { "id": "m02", "name": "Jordan Brooks", "party": "Republican", "state": "TX", "chamber": "House", "district": "21", "position": "Yes" },
+      { "id": "m04", "name": "Morgan Ellis", "party": "Republican", "state": "OH", "chamber": "House", "district": "4", "position": "Yes" },
+      { "id": "m06", "name": "Taylor Grant", "party": "Republican", "state": "FL", "chamber": "House", "district": "16", "position": "No" },
+      { "id": "m07", "name": "Casey Hart", "party": "Democratic", "state": "MI", "chamber": "Senate", "district": null, "position": "Yes" },
+      { "id": "m08", "name": "Drew Iverson", "party": "Republican", "state": "UT", "chamber": "Senate", "district": null, "position": "Yes" },
+      { "id": "m09", "name": "Jamie Kim", "party": "Independent", "state": "ME", "chamber": "Senate", "district": null, "position": "Yes" },
+      { "id": "m10", "name": "Reese Lawson", "party": "Republican", "state": "MO", "chamber": "Senate", "district": null, "position": "No" }
+    ],
+    "sources": [
+      { "label": "Congress.gov bill record", "url": "https://www.congress.gov/" },
+      { "label": "GovInfo", "url": "https://www.govinfo.gov/" }
+    ]
+  },
+  {
+    "id": "hr-772-118",
+    "number": "H.R. 772",
+    "congress": 118,
+    "title": "Small Business Tax Filing Simplification Act",
+    "shortTitle": "Small Business Tax Filing Simplification Act",
+    "topics": ["taxes", "small business", "IRS"],
+    "summary": "Would create a simplified federal filing pathway and expanded electronic assistance for qualifying small businesses.",
+    "introducedDate": "2023-02-02",
+    "lastActionDate": "2024-05-15",
+    "status": "failed_house",
+    "statusLabel": "Failed in House",
+    "timeline": [
+      { "label": "Introduced", "date": "Feb 2, 2023", "state": "complete" },
+      { "label": "Committee", "date": "Nov 2, 2023", "state": "complete" },
+      { "label": "House vote", "date": "May 15, 2024", "state": "failed" },
+      { "label": "Senate", "date": "No action", "state": "pending" }
+    ],
+    "houseVote": {
+      "chamber": "House",
+      "date": "2024-05-15",
+      "question": "On passage",
+      "result": "Failed",
+      "yes": 210,
+      "no": 216,
+      "notVoting": 8,
+      "parties": [
+        { "party": "Democratic", "yes": 82, "no": 122, "notVoting": 4 },
+        { "party": "Republican", "yes": 128, "no": 94, "notVoting": 4 }
+      ]
+    },
+    "senateVote": null,
+    "memberVotes": [
+      { "id": "m01", "name": "Avery Bennett", "party": "Democratic", "state": "CA", "chamber": "House", "district": "12", "position": "No" },
+      { "id": "m02", "name": "Jordan Brooks", "party": "Republican", "state": "TX", "chamber": "House", "district": "21", "position": "Yes" },
+      { "id": "m03", "name": "Cameron Davis", "party": "Democratic", "state": "IL", "chamber": "House", "district": "7", "position": "Yes" },
+      { "id": "m04", "name": "Morgan Ellis", "party": "Republican", "state": "OH", "chamber": "House", "district": "4", "position": "No" },
+      { "id": "m05", "name": "Riley Foster", "party": "Democratic", "state": "WA", "chamber": "House", "district": "9", "position": "No" },
+      { "id": "m06", "name": "Taylor Grant", "party": "Republican", "state": "FL", "chamber": "House", "district": "16", "position": "Yes" }
+    ],
+    "sources": [
+      { "label": "Congress.gov bill record", "url": "https://www.congress.gov/" },
+      { "label": "House Clerk roll calls", "url": "https://clerk.house.gov/Votes" }
+    ]
+  },
+  {
+    "id": "s-1664-118",
+    "number": "S. 1664",
+    "congress": 118,
+    "title": "Teacher Recruitment and Retention Act",
+    "shortTitle": "Teacher Recruitment and Retention Act",
+    "topics": ["education", "teachers", "schools", "workforce"],
+    "summary": "Would fund state partnerships that recruit teachers for high-need schools and support mentoring during their first three years.",
+    "introducedDate": "2023-05-17",
+    "lastActionDate": "2024-11-14",
+    "status": "passed_senate",
+    "statusLabel": "Passed Senate",
+    "timeline": [
+      { "label": "Introduced", "date": "May 17, 2023", "state": "complete" },
+      { "label": "Committee", "date": "Jan 25, 2024", "state": "complete" },
+      { "label": "Passed Senate", "date": "Nov 14, 2024", "state": "complete" },
+      { "label": "House", "date": "Awaiting action", "state": "current" }
+    ],
+    "houseVote": null,
+    "senateVote": {
+      "chamber": "Senate",
+      "date": "2024-11-14",
+      "question": "On passage",
+      "result": "Passed",
+      "yes": 68,
+      "no": 30,
+      "notVoting": 2,
+      "parties": [
+        { "party": "Democratic", "yes": 43, "no": 3, "notVoting": 1 },
+        { "party": "Republican", "yes": 22, "no": 27, "notVoting": 1 },
+        { "party": "Independent", "yes": 3, "no": 0, "notVoting": 0 }
+      ]
+    },
+    "memberVotes": [
+      { "id": "m07", "name": "Casey Hart", "party": "Democratic", "state": "MI", "chamber": "Senate", "district": null, "position": "Yes" },
+      { "id": "m08", "name": "Drew Iverson", "party": "Republican", "state": "UT", "chamber": "Senate", "district": null, "position": "No" },
+      { "id": "m09", "name": "Jamie Kim", "party": "Independent", "state": "ME", "chamber": "Senate", "district": null, "position": "Yes" },
+      { "id": "m10", "name": "Reese Lawson", "party": "Republican", "state": "MO", "chamber": "Senate", "district": null, "position": "Yes" },
+      { "id": "m11", "name": "Alex Monroe", "party": "Democratic", "state": "NM", "chamber": "Senate", "district": null, "position": "Yes" },
+      { "id": "m12", "name": "Parker Nolan", "party": "Republican", "state": "NE", "chamber": "Senate", "district": null, "position": "Not voting" }
+    ],
+    "sources": [
+      { "label": "Congress.gov bill record", "url": "https://www.congress.gov/" },
+      { "label": "Senate roll calls", "url": "https://www.senate.gov/legislative/votes_new.htm" }
+    ]
+  }
+]
