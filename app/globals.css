@@ -74,9 +74,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .search-row { display: flex; gap: 10px; }
 .search-row input { flex: 1; min-width: 0; height: 68px; padding: 0 20px; border: 1px solid var(--line); border-radius: 15px; color: var(--ink); background: #fbfcfb; font-size: 17px; }
 .search-row input::placeholder { color: #8c9891; }
-.search-row button { min-width: 150px; border: 0; border-radius: 15px; color: white; background: var(--accent); font-weight: 720; cursor: pointer; }
-.search-row button:hover { background: #193d2f; transform: translateY(-1px); }
-.search-row button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.search-row .search-submit-button { min-width: 150px; border: 0; border-radius: 15px; color: white; background: var(--accent); font-weight: 720; cursor: pointer; }
+.search-row .search-submit-button:hover { background: #193d2f; transform: translateY(-1px); }
+.search-row .search-submit-button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.search-row .search-cancel-button { min-width: 82px; border: 1px solid var(--line-strong); border-radius: 15px; color: var(--muted); background: white; font-size: 12px; font-weight: 700; cursor: pointer; }
+.search-row .search-cancel-button:hover { color: var(--failed); border-color: #dab8b3; background: var(--failed-soft); }
 .example-row { max-width: 850px; margin: 17px auto 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 7px 10px; color: var(--muted); font-size: 12px; }
 .example-row > span { font-weight: 700; }
 .example-row button { padding: 0; border: 0; border-bottom: 1px solid #b9c3bd; color: var(--muted); background: transparent; cursor: pointer; font-size: 12px; }

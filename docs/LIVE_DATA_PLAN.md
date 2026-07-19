@@ -41,7 +41,7 @@ Both can contain the same api.data.gov key. Apply them to Production, Preview, a
 ## Deliberate first-version limits
 
 - Search defaults to the past five years unless the question supplies another year or time period.
-- Up to 30 candidates are considered in six-record batches when a question requires votes, status, party, or chamber constraints; retrieval stops as soon as six qualifying measures are found.
+- Vote-constrained searches preflight lightweight action records in ten-record batches, then fully enrich only measures with qualifying final-passage votes. Other constrained searches consider candidates in six-record batches and stop as soon as six qualifying measures are found.
 - Queries requesting votes return only measures with an official recorded final-passage roll call and sort by vote date when the guest asks for the newest or most recent results.
 - Final-passage roll calls are prioritized. Voice votes correctly appear without individual member positions.
 - Congress.gov’s official plain-language summary is used when available; the UI says when one has not yet been published.

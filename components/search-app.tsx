@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import type { Bill, BillSearchFilters, BillStatus, Chamber, Party, VotePosition } from "@/lib/types";
 import { filterBills } from "@/lib/data-access";
 import { BillCard } from "./bill-card";
@@ -32,6 +32,9 @@ export function SearchApp() {
   const [interpretation, setInterpretation] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const activeRequest = useRef<AbortController | null>(null);
+
+  useEffect(() => () => activeRequest.current?.abort(), []);
 
   const states = useMemo(
     () => Array.from(new Set(bills.flatMap((bill) => bill.memberVotes.map((vote) => vote.state)))).sort(),
@@ -45,7 +48,10 @@ export function SearchApp() {
 
   async function executeSearch(value: string) {
     const clean = value.trim();
-    if (!clean || isLoading) return;
+    if (!clean) return;
+    activeRequest.current?.abort();
+    const controller = new AbortController();
+    activeRequest.current = controller;
     setSubmittedQuery(clean);
     setHasSearched(true);
     setFilters(initialFilters);
@@ -57,7 +63,7 @@ export function SearchApp() {
     window.setTimeout(() => document.getElementById("results")?.scrollIntoView({ behavior: "smooth" }), 50);
 
     try {
-      const response = await fetch(`/api/search?q=${encodeURIComponent(clean)}`);
+      const response = await fetch(`/api/search?q=${encodeURIComponent(clean)}`, { signal: controller.signal });
       const data = await response.json() as { bills?: Bill[]; source?: "live" | "mock"; notice?: string; interpretation?: string[]; error?: string };
       if (!response.ok) throw new Error(data.error || "Search failed.");
       setBills(data.bills ?? []);
@@ -65,10 +71,25 @@ export function SearchApp() {
       setNotice(data.notice ?? "");
       setInterpretation(data.interpretation ?? []);
     } catch (searchError) {
+      if (searchError instanceof DOMException && searchError.name === "AbortError") return;
       setError(searchError instanceof Error ? searchError.message : "The search could not be completed.");
     } finally {
-      setIsLoading(false);
+      if (activeRequest.current === controller) {
+        activeRequest.current = null;
+        setIsLoading(false);
+      }
     }
+  }
+
+  function cancelSearch() {
+    activeRequest.current?.abort();
+    activeRequest.current = null;
+    setIsLoading(false);
+    setHasSearched(false);
+    setSubmittedQuery("");
+    setBills([]);
+    setError("");
+    setInterpretation([]);
   }
 
   function submitSearch(event?: FormEvent) {
@@ -105,8 +126,9 @@ export function SearchApp() {
                 placeholder="What policies passed on veterans issues?"
                 autoComplete="off"
               />
-              <button type="submit" disabled={!query.trim() || isLoading}>
-                {isLoading ? "Searching…" : "Search"} {!isLoading && <span aria-hidden="true">→</span>}
+              {isLoading && <button className="search-cancel-button" type="button" onClick={cancelSearch}>Cancel</button>}
+              <button className="search-submit-button" type="submit" disabled={!query.trim()}>
+                {isLoading ? "Search again" : "Search"} <span aria-hidden="true">→</span>
               </button>
             </div>
           </form>
@@ -135,6 +157,9 @@ export function SearchApp() {
                 <p>{isLoading ? "Searching official federal records…" : `${results.length} relevant ${results.length === 1 ? "measure" : "measures"} found`}</p>
               </div>
               <button className="clear-button" type="button" onClick={() => {
+                activeRequest.current?.abort();
+                activeRequest.current = null;
+                setIsLoading(false);
                 setFilters(initialFilters);
                 setSubmittedQuery("");
                 setQuery("");

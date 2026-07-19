@@ -17,6 +17,7 @@ const GOVINFO_SEARCH = "https://api.govinfo.gov/search";
 const DEFAULT_RESULT_COUNT = 6;
 const FILTERED_CANDIDATE_COUNT = 30;
 const ENRICHMENT_BATCH_SIZE = 6;
+const VOTE_PREFLIGHT_BATCH_SIZE = 10;
 const CACHE_SECONDS = 60 * 60 * 6;
 
 type SearchIntent = {
@@ -76,6 +77,32 @@ export async function searchLiveBills(question: string): Promise<LiveSearchResul
     || Boolean(intent.chamber || intent.party || intent.position || intent.bipartisanOnly);
   const references = await searchGovInfo(intent, requiresBackfill ? FILTERED_CANDIDATE_COUNT : 12);
   const matchingBills: Bill[] = [];
+
+  if (intent.votesOnly) {
+    for (let index = 0; index < references.length && matchingBills.length < DEFAULT_RESULT_COUNT; index += VOTE_PREFLIGHT_BATCH_SIZE) {
+      const batch = references.slice(index, index + VOTE_PREFLIGHT_BATCH_SIZE);
+      const actionResults = await Promise.allSettled(batch.map(async (reference) => ({
+        reference,
+        actions: await getBillActions(reference),
+      })));
+      const candidates = actionResults
+        .filter((result): result is PromiseFulfilledResult<{ reference: BillReference; actions: CongressAction[] }> => result.status === "fulfilled")
+        .map((result) => result.value)
+        .filter(({ actions }) => {
+          const votes = findFinalPassageVotes(actions);
+          return intent.chamber ? Boolean(votes[intent.chamber]) : Boolean(votes.House || votes.Senate);
+        });
+      const enriched = await Promise.allSettled(candidates.map(({ reference, actions }) => getLiveBill(reference, actions)));
+      matchingBills.push(...enriched
+        .filter((result): result is PromiseFulfilledResult<Bill> => result.status === "fulfilled")
+        .map((result) => result.value)
+        .filter((bill) => matchesSearchIntent(bill, intent)));
+    }
+    return {
+      bills: sortForIntent(matchingBills, intent).slice(0, DEFAULT_RESULT_COUNT),
+      interpretation: describeIntent(intent),
+    };
+  }
 
   for (let index = 0; index < references.length && matchingBills.length < DEFAULT_RESULT_COUNT; index += ENRICHMENT_BATCH_SIZE) {
     const batch = references.slice(index, index + ENRICHMENT_BATCH_SIZE);
@@ -166,14 +193,30 @@ async function searchGovInfo(intent: SearchIntent, candidateLimit: number): Prom
   return references;
 }
 
-async function getLiveBill(reference: BillReference): Promise<Bill> {
+async function getBillActions(reference: BillReference): Promise<CongressAction[]> {
+  const response = await congressJson(`/bill/${reference.congress}/${reference.type}/${reference.number}/actions?limit=250`);
+  return (response.actions ?? []) as CongressAction[];
+}
+
+async function getLiveBill(reference: BillReference, preloadedActions?: CongressAction[]): Promise<Bill> {
+  const canUseSearchMetadata = Boolean(reference.govInfoTitle && reference.govInfoDate);
   const [detailResponse, summaryResponse, actionsResponse] = await Promise.all([
-    congressJson(`/bill/${reference.congress}/${reference.type}/${reference.number}`),
+    canUseSearchMetadata
+      ? Promise.resolve(null)
+      : congressJson(`/bill/${reference.congress}/${reference.type}/${reference.number}`),
     congressJson(`/bill/${reference.congress}/${reference.type}/${reference.number}/summaries?limit=250`),
-    congressJson(`/bill/${reference.congress}/${reference.type}/${reference.number}/actions?limit=250`),
+    preloadedActions
+      ? Promise.resolve(null)
+      : congressJson(`/bill/${reference.congress}/${reference.type}/${reference.number}/actions?limit=250`),
   ]);
 
-  const detail = detailResponse.bill as {
+  const actions = preloadedActions ?? (actionsResponse?.actions ?? []) as CongressAction[];
+  const sortedActions = actions.slice().sort((a, b) => b.actionDate.localeCompare(a.actionDate));
+  const introducedAction = actions
+    .slice()
+    .sort((a, b) => a.actionDate.localeCompare(b.actionDate))
+    .find((action) => /introduced|read twice and referred/i.test(action.text));
+  const liveDetail = detailResponse?.bill as {
     congress: number;
     introducedDate: string;
     latestAction?: { actionDate: string; text: string };
@@ -183,8 +226,18 @@ async function getLiveBill(reference: BillReference): Promise<Bill> {
     policyArea?: { name?: string };
     title: string;
     type: string;
+  } | undefined;
+  const detail = liveDetail ?? {
+    congress: reference.congress,
+    introducedDate: introducedAction?.actionDate ?? reference.govInfoDate ?? sortedActions.at(-1)?.actionDate ?? "",
+    latestAction: sortedActions[0] ? { actionDate: sortedActions[0].actionDate, text: sortedActions[0].text } : undefined,
+    legislationUrl: undefined,
+    number: reference.number,
+    originChamber: undefined,
+    policyArea: undefined,
+    title: reference.govInfoTitle ?? formatBillNumber(reference.type, reference.number),
+    type: reference.type,
   };
-  const actions = (actionsResponse.actions ?? []) as CongressAction[];
   const summaries = (summaryResponse.summaries ?? []) as Array<{
     text?: string;
     updateDate?: string;

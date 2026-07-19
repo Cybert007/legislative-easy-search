@@ -15,6 +15,7 @@ Production searches use official GovInfo, Congress.gov, House Clerk, and U.S. Se
 - Detail pages with a legislative timeline, chamber votes, source links, and a searchable/filterable lawmaker table
 - Live representative finder using the official Census geocoder, House Clerk member directory, and Senate contact directory
 - Loading-safe, empty, not-found, and disabled-control states
+- Cancelable searches with lightweight vote preflight to reduce unnecessary official API requests
 - Secure server-side API adapters; government API keys are never sent to the browser
 
 ## Run locally
