@@ -43,14 +43,15 @@ lib/data-access.ts         Search and retrieval boundary
 docs/LIVE_DATA_PLAN.md     Exact live government-data connection points
 ```
 
-## Squarespace hosting
+## Squarespace + Vercel hosting
 
 Squarespace cannot execute a Next.js application directly. The clean production arrangement is:
 
-1. Keep the public marketing pages and primary domain in Squarespace.
-2. Deploy this app to a Next.js-capable host.
-3. Connect it to a branded subdomain such as `app.yourdomain.com` or `search.yourdomain.com` through Squarespace Domains/DNS.
-4. Link the main Squarespace search button and navigation to that branded subdomain.
+1. Keep the public marketing pages at `www.wewanttransparency.com` in Squarespace.
+2. Deploy this standard Next.js app to Vercel.
+3. Add `search.wewanttransparency.com` in Vercel’s project domain settings.
+4. Add the CNAME value Vercel supplies to the domain’s DNS settings.
+5. Link the main Squarespace search button and navigation to that branded subdomain.
 
 Visitors remain inside the same brand and domain family, while the search app retains the routing and data capabilities it needs. An iframe inside Squarespace is possible, but a branded subdomain is more accessible, responsive, and search-engine friendly.
 
