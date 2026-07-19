@@ -88,7 +88,7 @@ export function SearchApp() {
         <div className="hero-orbit" aria-hidden="true" />
         <div className="shell hero-inner">
           <div className="trust-label"><span /> Non-partisan legislative search</div>
-          <h1>See what Congress did.<br />See how they voted.</h1>
+          <h1>Find the bills.<br />See the Votes.</h1>
           <p className="hero-copy">
             Ask about an issue in plain English. Follow the measure through the House and Senate, then see every recorded vote.
           </p>
