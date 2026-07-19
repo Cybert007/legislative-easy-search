@@ -16,7 +16,6 @@ export function SiteHeader() {
           </span>
         </Link>
         <nav aria-label="Primary navigation">
-          <Link href="/?view=all">Browse bills</Link>
           <Link className="nav-utility" href="/representatives">
             Find your representatives
           </Link>
