@@ -96,7 +96,14 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .bill-card h2 a { text-decoration: none; }
 .bill-card h2 a:hover { color: var(--accent); }
 .bill-card-top p { max-width: 810px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
-.detail-link { margin-top: 25px; border-bottom: 1px solid var(--line-strong); color: var(--accent); text-decoration: none; white-space: nowrap; font-size: 12px; font-weight: 700; }
+.bill-card-actions { display: flex; align-items: center; gap: 14px; }
+.copy-image-button { min-width: 105px; height: 36px; padding: 0 11px; border: 1px solid var(--line-strong); border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; color: var(--muted); background: white; white-space: nowrap; cursor: pointer; font-size: 10px; font-weight: 720; }
+.copy-image-button:hover { color: var(--accent); border-color: #aebdb4; background: var(--accent-soft); }
+.copy-image-button:disabled { cursor: wait; opacity: .7; }
+.copy-image-button > span { font-size: 14px; line-height: 1; }
+.copy-state-copied, .copy-state-saved { color: var(--accent); border-color: #b8c9bf; background: var(--accent-soft); }
+.copy-state-error { color: var(--failed); border-color: #e1bdb8; background: var(--failed-soft); }
+.detail-link { border-bottom: 1px solid var(--line-strong); color: var(--accent); text-decoration: none; white-space: nowrap; font-size: 12px; font-weight: 700; }
 .chamber-grid { margin-top: 26px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .vote-panel { padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: #fcfdfc; }
 .vote-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
@@ -117,6 +124,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .vote-panel-empty .vote-heading strong { color: #829087; }
 .vote-panel-empty p { margin: 14px 0 0; color: var(--muted); font-size: 11px; }
 .card-source-line { margin-top: 18px; padding-top: 15px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 20px; color: #829087; font-size: 10px; }
+.card-source-line strong { color: var(--ink); font-weight: 720; }
 .empty-state { padding: 70px 24px; border: 1px dashed var(--line-strong); border-radius: 18px; text-align: center; background: white; }
 .empty-state > span { width: 50px; height: 50px; margin: auto; display: grid; place-items: center; border-radius: 50%; background: var(--wash); color: var(--muted); }
 .empty-state h3 { margin: 18px 0 8px; }
@@ -267,7 +275,8 @@ td small { display: block; margin-top: 3px; color: var(--muted); font-size: 9px;
   .bill-card { padding: 20px; border-radius: 15px; }
   .bill-card-top { grid-template-columns: 1fr; gap: 12px; }
   .bill-card h2 { font-size: 21px; }
-  .detail-link { width: fit-content; margin-top: 0; }
+  .bill-card-actions { justify-content: space-between; }
+  .detail-link { width: fit-content; }
   .chamber-grid { grid-template-columns: 1fr; }
   .card-source-line { align-items: flex-start; flex-direction: column; gap: 4px; }
   .detail-hero-inner { padding: 34px 0 42px; }
