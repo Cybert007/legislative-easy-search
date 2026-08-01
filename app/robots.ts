@@ -16,7 +16,7 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
       },
     ],
-    sitemap: "https://www.wewanttransparency.com/sitemap.xml",
-    host: "https://www.wewanttransparency.com",
+    sitemap: "https://wewanttransparency.com/sitemap.xml",
+    host: "https://wewanttransparency.com",
   };
 }

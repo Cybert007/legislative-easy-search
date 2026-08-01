@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.wewanttransparency.com"),
+  metadataBase: new URL("https://wewanttransparency.com"),
   title: {
     default: "Full Transparency",
     template: "%s · Full Transparency",

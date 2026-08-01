@@ -59,17 +59,13 @@ lib/representatives.ts     Census district lookup and official contact-directory
 docs/LIVE_DATA_PLAN.md     Exact live government-data connection points
 ```
 
-## Squarespace + Vercel hosting
+## Vercel hosting
 
-Squarespace cannot execute a Next.js application directly. The clean production arrangement is:
-
-1. Keep the public marketing pages at `www.wewanttransparency.com` in Squarespace.
-2. Deploy this standard Next.js app to Vercel.
-3. Add `search.wewanttransparency.com` in Vercel’s project domain settings.
-4. Add the CNAME value Vercel supplies to the domain’s DNS settings.
-5. Link the main Squarespace search button and navigation to that branded subdomain.
-
-Visitors remain inside the same brand and domain family, while the search app retains the routing and data capabilities it needs. An iframe inside Squarespace is possible, but a branded subdomain is more accessible, responsive, and search-engine friendly.
+Vercel hosts the complete Next.js website at `wewanttransparency.com`. The apex
+domain is the production canonical URL and should connect directly to the
+Production environment. `www.wewanttransparency.com` should permanently
+redirect to the apex domain. GoDaddy remains the domain registrar; Squarespace
+is not part of the production hosting path.
 
 ## Other deployment options
 
