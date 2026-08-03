@@ -8,6 +8,7 @@ export type RepresentativeContact = {
   id: string;
   role: "U.S. Representative" | "U.S. Delegate" | "Resident Commissioner" | "U.S. Senator";
   name: string;
+  lastName: string;
   party: string;
   state: string;
   districtLabel: string;
@@ -92,8 +93,9 @@ function parseHouseMember(xml: string, stateCode: string, district: string) {
     id: bioguideId || target,
     role: houseRole(block),
     name: tagValue(block, "official-name"),
+    lastName: tagValue(block, "lastname") || tagValue(block, "sort-name").split(",")[0] || tagValue(block, "official-name").split(" ").at(-1) || "",
     party: partyName(tagValue(block, "party")),
-    state: tagValue(block, "state-fullname") || stateCode,
+    state: stateCode,
     districtLabel: districtText ? `${stateCode} · ${districtText} District` : `${stateCode}-${district}`,
     phone: tagValue(block, "phone"),
     officeAddress: officeParts.join(", "),
@@ -113,6 +115,7 @@ function parseSenators(xml: string, stateCode: string) {
         id: bioguideId || `${stateCode}-${tagValue(block, "last_name")}`,
         role: "U.S. Senator",
         name: fullName || tagValue(block, "member_full"),
+        lastName: tagValue(block, "last_name"),
         party: partyName(tagValue(block, "party")),
         state: stateCode,
         districtLabel: stateCode,

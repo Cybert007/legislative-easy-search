@@ -14,6 +14,7 @@ Production searches use official GovInfo, Congress.gov, House Clerk, and U.S. Se
 - Search filters for chamber, party, state, vote position, date range, and bill status
 - Detail pages with a legislative timeline, chamber votes, source links, and a searchable/filterable lawmaker table
 - Live representative finder using the official Census geocoder, House Clerk member directory, and Senate contact directory
+- On-demand federal voting histories for the guest's representative and senators, with 1/3/5-year periods plus topic, keyword, and position filters
 - Loading-safe, empty, not-found, and disabled-control states
 - Cancelable searches with lightweight vote preflight to reduce unnecessary official API requests
 - Secure server-side API adapters; government API keys are never sent to the browser
@@ -50,12 +51,14 @@ npm run build
 app/                       Routes, metadata, and global styling
 app/api/search/route.ts    Secure live-search endpoint
 app/api/representatives/   Privacy-safe representative lookup endpoint
+app/api/representative-votes/ On-demand official voting-history endpoint
 components/                Reusable search, card, vote, table, header, and footer UI
 data/bills.json            Local-development fallback records
 lib/types.ts               Canonical app-facing data schema
 lib/data-access.ts         Local fallback and client-side filtering
 lib/live-data.ts           GovInfo, Congress.gov, House, and Senate adapters
 lib/representatives.ts     Census district lookup and official contact-directory adapters
+lib/representative-votes.ts House and Senate member-history normalization
 docs/LIVE_DATA_PLAN.md     Exact live government-data connection points
 ```
 
@@ -85,6 +88,8 @@ The code is compatible with a normal Next.js deployment workflow. Vercel is the 
 - sources: official-record links
 
 See `lib/types.ts` for the exact TypeScript interfaces and `lib/live-data.ts` for the official-source normalization.
+
+Representative histories are fetched only when a guest selects a lawmaker. They show up to 24 of that lawmaker's most recent official final-passage or final-resolution roll calls within the selected 1, 3, or 5-year period. No bulk vote archive is stored by the app.
 
 ## Trust and accessibility choices
 

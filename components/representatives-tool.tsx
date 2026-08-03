@@ -2,12 +2,13 @@
 
 import { FormEvent, useState } from "react";
 import type { RepresentativeContact, RepresentativeLookup } from "@/lib/representatives";
+import { RepresentativeVotingHistory } from "@/components/representative-voting-history";
 
 function ExternalLink({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) {
   return <a className={className} href={href} target="_blank" rel="noreferrer">{children}</a>;
 }
 
-function RepresentativeCard({ person }: { person: RepresentativeContact }) {
+function RepresentativeCard({ person, onViewVotes, selected }: { person: RepresentativeContact; onViewVotes: () => void; selected: boolean }) {
   const phoneHref = person.phone ? `tel:${person.phone.replace(/\D/g, "")}` : "";
   return (
     <article className="representative-card">
@@ -21,6 +22,9 @@ function RepresentativeCard({ person }: { person: RepresentativeContact }) {
       </dl>
 
       <div className="rep-actions">
+        <button className="rep-voting-link" type="button" onClick={onViewVotes} aria-expanded={selected}>
+          {selected ? "Viewing voting record" : "View recent votes →"}
+        </button>
         {person.contactUrl && <ExternalLink className="rep-primary-link" href={person.contactUrl}>Contact online ↗</ExternalLink>}
         {person.officialWebsite && <ExternalLink href={person.officialWebsite}>Official website ↗</ExternalLink>}
         {person.profileUrl && <ExternalLink href={person.profileUrl}>{person.role === "U.S. Senator" ? "Official biography ↗" : "Official House profile ↗"}</ExternalLink>}
@@ -34,6 +38,7 @@ export function RepresentativesTool() {
   const [result, setResult] = useState<RepresentativeLookup | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [selectedRepresentative, setSelectedRepresentative] = useState<RepresentativeContact | null>(null);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -41,6 +46,7 @@ export function RepresentativesTool() {
     setLoading(true);
     setError("");
     setResult(null);
+    setSelectedRepresentative(null);
 
     try {
       const response = await fetch("/api/representatives", {
@@ -95,8 +101,22 @@ export function RepresentativesTool() {
             <p><strong>Address matched</strong><span>{result.matchedAddress}</span></p>
           </div>
           <div className="representative-grid">
-            {result.representatives.map((person) => <RepresentativeCard key={`${person.role}-${person.id}`} person={person} />)}
+            {result.representatives.map((person) => (
+              <RepresentativeCard
+                key={`${person.role}-${person.id}`}
+                person={person}
+                selected={selectedRepresentative?.id === person.id}
+                onViewVotes={() => setSelectedRepresentative(person)}
+              />
+            ))}
           </div>
+          {selectedRepresentative && (
+            <RepresentativeVotingHistory
+              key={selectedRepresentative.id}
+              representative={selectedRepresentative}
+              onClose={() => setSelectedRepresentative(null)}
+            />
+          )}
           <aside className="representatives-note">
             <div><span aria-hidden="true">i</span><p><strong>Official contact information</strong> Congressional offices generally use secure website forms rather than publishing direct email addresses. The links above lead to official government or member websites.</p></div>
             <div className="representative-sources">
